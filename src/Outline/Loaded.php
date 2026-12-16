@@ -281,7 +281,7 @@ class Loaded extends AbstractOutline
      * @throws \LaminasPdf\Exception\ExceptionInterface
      * @internal
      */
-    public function __construct(InternalType\AbstractTypeObject $dictionary, \SplObjectStorage $processedDictionaries = null)
+    public function __construct(InternalType\AbstractTypeObject $dictionary, ?\SplObjectStorage $processedDictionaries = null)
     {
         if ($dictionary->getType() != InternalType\AbstractTypeObject::TYPE_DICTIONARY) {
             throw new Exception\CorruptedPdfException('$dictionary mast be an indirect dictionary object.');
@@ -290,7 +290,7 @@ class Loaded extends AbstractOutline
         if ($processedDictionaries === null) {
             $processedDictionaries = new \SplObjectStorage();
         }
-        $processedDictionaries->attach($dictionary);
+        $processedDictionaries->offsetSet($dictionary);
 
         $this->_outlineDictionary = $dictionary;
 
@@ -311,7 +311,7 @@ class Loaded extends AbstractOutline
                     throw new Exception\CorruptedPdfException('Outline childs load error.');
                 }
 
-                if (!$processedDictionaries->contains($childDictionary)) {
+                if (!$processedDictionaries->offsetExists($childDictionary)) {
                     $this->childOutlines[] = new Loaded($childDictionary, $processedDictionaries);
                 }
 
@@ -344,13 +344,13 @@ class Loaded extends AbstractOutline
         ObjectFactory $factory,
         $updateNavigation,
         InternalType\AbstractTypeObject $parent,
-        InternalType\AbstractTypeObject $prev = null,
-        \SplObjectStorage $processedOutlines = null
+        ?InternalType\AbstractTypeObject $prev = null,
+        ?\SplObjectStorage $processedOutlines = null
     ) {
         if ($processedOutlines === null) {
             $processedOutlines = new \SplObjectStorage();
         }
-        $processedOutlines->attach($this);
+        $processedOutlines->offsetSet($this);
 
         if ($updateNavigation) {
             $this->_outlineDictionary->touch();
@@ -382,7 +382,7 @@ class Loaded extends AbstractOutline
             $this->_outlineDictionary->First = null;
 
             foreach ($this->childOutlines as $childOutline) {
-                if ($processedOutlines->contains($childOutline)) {
+                if ($processedOutlines->offsetExists($childOutline)) {
                     throw new Exception\CorruptedPdfException('Outlines cyclyc reference is detected.');
                 }
 
@@ -407,7 +407,7 @@ class Loaded extends AbstractOutline
             }
         } else {
             foreach ($this->childOutlines as $childOutline) {
-                if ($processedOutlines->contains($childOutline)) {
+                if ($processedOutlines->offsetExists($childOutline)) {
                     throw new Exception\CorruptedPdfException('Outlines cyclyc reference is detected.');
                 }
                 $lastChild = $childOutline->dumpOutline($factory, $updateChildNavigation, $this->_outlineDictionary, $lastChild, $processedOutlines);

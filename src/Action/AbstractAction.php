@@ -71,15 +71,15 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
         if ($dictionary->Next !== null) {
             if ($dictionary->Next instanceof InternalType\DictionaryObject) {
                 // Check if dictionary object is not already processed
-                if (!$processedActions->contains($dictionary->Next)) {
-                    $processedActions->attach($dictionary->Next);
+                if (!$processedActions->offsetExists($dictionary->Next)) {
+                    $processedActions->offsetSet($dictionary->Next);
                     $this->next[] = self::load($dictionary->Next, $processedActions);
                 }
             } elseif ($dictionary->Next instanceof InternalType\ArrayObject) {
                 foreach ($dictionary->Next->items as $chainedActionDictionary) {
                     // Check if dictionary object is not already processed
-                    if (!$processedActions->contains($chainedActionDictionary)) {
-                        $processedActions->attach($chainedActionDictionary);
+                    if (!$processedActions->offsetExists($chainedActionDictionary)) {
+                        $processedActions->offsetSet($chainedActionDictionary);
                         $this->next[] = self::load($chainedActionDictionary, $processedActions);
                     }
                 }
@@ -100,7 +100,7 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
      * @throws \LaminasPdf\Exception\ExceptionInterface
      * @internal
      */
-    public static function load(InternalType\AbstractTypeObject $dictionary, \SplObjectStorage $processedActions = null)
+    public static function load(InternalType\AbstractTypeObject $dictionary, ?\SplObjectStorage $processedActions = null)
     {
         if ($processedActions === null) {
             $processedActions = new \SplObjectStorage();
@@ -199,15 +199,15 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
      * @return \LaminasPdf\InternalType\IndirectObject|\LaminasPdf\InternalType\IndirectObjectReference
      * @internal
      */
-    public function dumpAction(ObjectFactory $factory, \SplObjectStorage $processedActions = null)
+    public function dumpAction(ObjectFactory $factory, ?\SplObjectStorage $processedActions = null)
     {
         if ($processedActions === null) {
             $processedActions = new \SplObjectStorage();
         }
-        if ($processedActions->contains($this)) {
+        if ($processedActions->offsetExists($this)) {
             throw new Exception\CorruptedPdfException('Action chain cyclyc reference is detected.');
         }
-        $processedActions->attach($this);
+        $processedActions->offsetSet($this);
 
         $childListUpdated = false;
         if (count($this->_originalNextList) != count($this->next)) {
@@ -270,6 +270,7 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
      *
      * @return \LaminasPdf\Action\AbstractAction
      */
+    #[\ReturnTypeWillChange]
     public function current()
     {
         return current($this->next);
@@ -280,6 +281,7 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
      *
      * @return integer
      */
+    #[\ReturnTypeWillChange]
     public function key()
     {
         return key($this->next);
@@ -288,17 +290,17 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
     /**
      * Go to next child
      */
-    public function next()
+    public function next(): void
     {
-        return next($this->next);
+        next($this->next);
     }
 
     /**
      * Rewind children
      */
-    public function rewind()
+    public function rewind(): void
     {
-        return reset($this->next);
+        reset($this->next);
     }
 
     /**
@@ -306,7 +308,7 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
      *
      * @return boolean
      */
-    public function valid()
+    public function valid(): bool
     {
         return current($this->next) !== false;
     }
@@ -316,9 +318,9 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
      *
      * @return \LaminasPdf\Action\AbstractAction|null
      */
-    public function getChildren()
+    public function getChildren(): ?\RecursiveIterator
     {
-        return current($this->next);
+        return current($this->next) ?: null;
     }
 
     /**
@@ -326,7 +328,7 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
      *
      * @return bool  whether container has any pages
      */
-    public function hasChildren()
+    public function hasChildren(): bool
     {
         return count($this->next) > 0;
     }
@@ -341,7 +343,7 @@ abstract class AbstractAction extends Pdf\InternalStructure\NavigationTarget imp
      *
      * @return int
      */
-    public function count()
+    public function count(): int
     {
         return is_countable($this->childOutlines) ? count($this->childOutlines) : 0;
     }

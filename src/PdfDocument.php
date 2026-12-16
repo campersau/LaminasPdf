@@ -487,8 +487,8 @@ class PdfDocument
 
         $outlineDictionary = $root->Outlines->First;
         $processedDictionaries = new \SplObjectStorage();
-        while ($outlineDictionary !== null && !$processedDictionaries->contains($outlineDictionary)) {
-            $processedDictionaries->attach($outlineDictionary);
+        while ($outlineDictionary !== null && !$processedDictionaries->offsetExists($outlineDictionary)) {
+            $processedDictionaries->offsetSet($outlineDictionary);
 
             $this->outlines[] = new Outline\Loaded($outlineDictionary);
 
@@ -790,7 +790,7 @@ class PdfDocument
      * @param \LaminasPdf\InternalStructure\NavigationTarget $openAction
      * @returns LaminasPdf
      */
-    public function setOpenAction(InternalStructure\NavigationTarget $openAction = null)
+    public function setOpenAction(?InternalStructure\NavigationTarget $openAction = null)
     {
         $root = $this->_trailer->Root;
         $root->touch();

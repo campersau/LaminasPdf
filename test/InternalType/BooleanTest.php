@@ -43,7 +43,7 @@ class BooleanTest extends \PHPUnit\Framework\TestCase
 
     public function testGetType()
     {
-        $boolObj = new InternalType\BooleanObject((boolean)100);
+        $boolObj = new InternalType\BooleanObject((bool)100);
         $this->assertEquals($boolObj->getType(), InternalType\AbstractTypeObject::TYPE_BOOL);
     }
 
